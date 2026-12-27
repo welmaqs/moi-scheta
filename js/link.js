@@ -22,7 +22,7 @@ export const conf = () => store.get().settings.link || null;
 export const on = () => !!conf()?.url && !!conf().key && conf().on !== false;
 export const info = () => ({ sentAt: mem.sentAt || null, waiting: store.get().rev !== mem.sentRev || mem.events.length > 0, letters: mem.letters, error: mem.error || null, talk: mem.talk.map((x) => ({ ...x, sent: !mem.events.some((e) => e.at === x.at) })) });
 
-export function trouble(e) { mem.diag = [...mem.diag, { at: new Date().toISOString(), where: location.hash, text: String(e?.stack || e?.message || e).slice(0, 600) }].slice(-10); keep();
+export function trouble(e) { mem.diag = [...mem.diag, { at: new Date().toISOString(), where: place(), text: String(e?.stack || e?.message || e).slice(0, 600) }].slice(-10); keep();
   // О каждом новом сбое один раз сообщаем сами, даже если человек его не заметил
   const what = String(e?.message || e).slice(0, 200), id = VERSION + '|' + what;
   if (/ResizeObserver|Script error/.test(what) || mem.told.includes(id) || !on()) return;
@@ -96,6 +96,9 @@ export function event(kind, text, say) {
 
 // Вход одним нажатием: в ссылке из письма после «#start=» лежат адрес ящика и ключ. На сервер сайта эта часть адреса не уходит.
 export const invited = () => /^#start=[\w-]+$/.test(location.hash) && location.hash.slice(7);
+// Где человек сейчас, без ключа: ключ не должен попасть ни в экран, ни в письма о сбоях
+export function place() { return location.hash.startsWith('#start=') ? '' : location.hash; }
+export const code = () => { const c = conf(); return c?.url && c.key ? btoa(JSON.stringify([c.url, c.token, c.key])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : ''; };
 export async function join(code) {
   let url, token, key; try { [url, token, key] = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))); } catch { throw new Error('ссылка'); }
   const r = await fetch(url, { method: 'POST', body: JSON.stringify({ t: token, op: 'put', dev: mem.dev, have: {}, acks: {}, events: [] }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit', signal: AbortSignal.timeout(30000) });

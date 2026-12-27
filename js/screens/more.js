@@ -145,7 +145,11 @@ export function help({ refresh, install }) {
 }
 
 export function welcome({ refresh, go }) {
-  return { title: '', el: h('div', { class: 'welcome panel' }, h('img', { src: './icons/icon-192.png', alt: '' }), h('h1', {}, 'Мои счета'), h('p', {}, 'Впишите показания, и счёт, акт и расчёт будут готовы.'),
-    btn('Загрузить мои данные', () => restore(refresh, go), { kind: 'main' }), h('p', { class: 'soft' }, 'Выберите файл, который вам прислали.'),
-    btn('Начать с пустого', async () => { const n = h('input', { class: 'inp' }); const v = await ask('Первое помещение', [h('label', { class: 'field' }, h('span', {}, 'Название'), n)], [{ label: 'Создать', kind: 'main', get: () => n.value.trim() || (n.focus(), undefined) }, { label: 'Отмена', value: null }]); if (v) { const o = store.change((d) => A.addObject(d, blankObject(v))); go('#/cards/' + o.id); } }, { kind: 'quiet' })) };
+  const paste = async () => {
+    const n = h('textarea', { class: 'inp', rows: 3, autocomplete: 'off', spellcheck: false }), bad = h('p', { class: 'msg warn hide', role: 'alert' }, 'Это не та ссылка. Скопируйте её из письма целиком.');
+    const v = await ask('Ссылка из письма', [h('label', { class: 'field' }, h('span', {}, 'Вставьте ссылку сюда'), n), bad], [{ label: 'Открыть', kind: 'main', get: () => { const m = n.value.replace(/\s+/g, '').match(/#start=([\w-]+)/); if (m) return m[1]; bad.classList.remove('hide'); n.focus(); return undefined; } }, { label: 'Отмена', value: null }]);
+    if (v) location.hash = '#start=' + v;
+  };
+  return { title: '', el: h('div', { class: 'welcome panel' }, h('img', { src: './icons/icon-192.png', alt: '' }), h('h1', {}, 'Мои счета'), h('p', {}, 'Нажмите ссылку из письма, и счета откроются.'),
+    h('details', {}, h('summary', {}, 'Ссылка не открывается?'), h('div', { class: 'stack' }, btn('Вставить ссылку', paste), btn('Открыть файл копии', () => restore(refresh, go))))) };
 }

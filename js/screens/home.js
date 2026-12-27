@@ -85,7 +85,9 @@ function board(s, o, go) {
   return b;
 }
 
-export function home({ go, refresh }) {
+// Про значок спрашиваем на каждом устройстве один раз
+const iconAsked = (set) => { try { if (set) localStorage.setItem('moi-scheta-icon', '1'); return !!localStorage.getItem('moi-scheta-icon'); } catch { return true; } };
+export function home({ go, install, refresh }) {
   const s = store.get(), seen = s.settings.seenVersion;
   const fresh = seen && seen !== VERSION ? NEWS.slice(0, Math.max(0, NEWS.findIndex((n) => n.version === seen)) || 1) : [];
   if (!seen || fresh.length) queueMicrotask(() => { if (!seen) store.change((d) => { d.settings.seenVersion = VERSION; }); });
@@ -96,7 +98,9 @@ export function home({ go, refresh }) {
     fresh.length > 0 && h('section', { class: 'panel svc-harm news' }, h('h2', {}, gift(s, NEWS.length) || 'Приложение обновилось'), gift(s, NEWS.length) && h('p', {}, 'Приложение обновилось, вот что нового:'), h('ul', {}, fresh.flatMap((n) => n.notes).map((t) => h('li', {}, t))),
       h('div', {}, btn('Понятно', (e) => { store.change((d) => { d.settings.seenVersion = VERSION; }); e.target.closest('.news').remove(); }))),
     letters(refresh),
-    online.on() && !s.settings.linkSeen && h('section', { class: 'panel letter' }, h('h2', {}, `${online.from().nom} на связи`), h('p', {}, `Копия счетов сама уходит ${online.from().dat}, чтобы помочь, если что-то не сойдётся. Выключить можно на странице «Написать ${online.from().dat}».`), h('div', {}, btn('Понятно', (e) => { store.change((d) => { d.settings.linkSeen = true; }); e.target.closest('.panel').remove(); }))),
+    online.on() && !s.settings.linkSeen && h('section', { class: 'panel letter' }, h('h2', {}, `${online.from().nom} на связи`), h('p', {}, `Копия счетов сама уходит ${online.from().dat}, чтобы помочь, если что-то не сойдётся. Выключить можно на странице «Написать ${online.from().dat}».`), h('div', {}, btn('Понятно', (e) => { store.change((d) => { d.settings.linkSeen = true; }); install?.ready ? refresh() : e.target.closest('.panel').remove(); }))),
+    install?.ready && !iconAsked() && (s.settings.linkSeen || !online.on()) && h('section', { class: 'panel letter icon-ask' }, h('h2', {}, 'Значок на экран'), h('p', {}, 'Счета будут открываться одним нажатием.'),
+      h('div', { class: 'row' }, btn('Поставить', async () => { iconAsked(true); await install.run(); refresh(); }, { kind: 'main' }), btn('Не надо', () => { iconAsked(true); refresh(); }, { kind: 'quiet' }))),
     h('div', { class: 'boards' }, s.objects.filter((o) => !o.hidden).sort((a, b) => a.order - b.order).map((o) => board(s, o, go)))));
   return { title: '', el, leave: tick.stop };
 }

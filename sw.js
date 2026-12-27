@@ -2,7 +2,7 @@
 // Хранит приложение на устройстве, чтобы оно открывалось без интернета, и ставит обновления целиком.
 const VERSION = '1.0.0';
 const FILES = {
- "css/app.css": "f400b632b89b9eca9a11901c4cd2280c2db3d0c14d31aeda3fbfb0773aaa90db",
+ "css/app.css": "4e39268f38b5c5ffa4f947df26667df1dc31c9eaf301db2002db7ba6049afb66",
  "fonts/doc-bold.ttf": "a99170c424cc1e76119fad49b2af5d6d67558dc9371922393808ffdaa34b687f",
  "fonts/doc-regular.ttf": "f6beb64528355729ea0eb80f701849bee1318970fafa605f33020ac382c4e34c",
  "fonts/golos.woff": "048e8fa35caa6e54f539c26ee8764020c5aeb7f159c939700037f4e12dbe6efb",
@@ -12,7 +12,7 @@ const FILES = {
  "icons/icon-mask-512.png": "a619003021eb55243e26d700f6e971518d1d204082f5e2460e65d258962e95c7",
  "index.html": "6826463a7911ee02be807627d6f5785236b15d6ae955dfb8fe94190230f62fdd",
  "js/actions.js": "7904c6900ce657d030af1544342f76e3e4009159e93d01b2d0d7cfa9f3290db2",
- "js/app.js": "2acb5164a6ef6b0091c4b72ff8201f35895959d398917e8021db07876cc36b4d",
+ "js/app.js": "f54e2c3bfa64f4a84bf0c52f945572188fbe4def77fe55bdb133f46d6a52d953",
  "js/calc.js": "72cb44ba7e817dedf0b36cdbc2ae3fc255daff66205348319681c9c34a6d1b7a",
  "js/checks.js": "d2c66ffd21cadf9f526c2362ed23ee730530daca27d378c85c570e4e602ad6d5",
  "js/crypt.js": "03d811da1a48242acb644c050122f762dca1668f1dd60835bd388bc001cc647f",
@@ -22,16 +22,16 @@ const FILES = {
  "js/files.js": "44e9da3e404dec0b7b66fcf0f56cda89ba0164236cb1977160100e9267c971f0",
  "js/fontdata.js": "385199667627e6d4bb3493050830975d6b8e6a0c806ed0d09f4f9449adf7468b",
  "js/layout.js": "b48fedc30164f275b01df762e33a3e3a578286e1baf9acda4ce5a317c00c708a",
- "js/link.js": "0f7860d6366335709d00167415595f6370fc0d5116fdb9d0cfaac93ea52d3f49",
+ "js/link.js": "d01ffabd982978b08088b4f72fedd5e2b40c1b2eb22274f71fbb5819902af2ce",
  "js/num.js": "e7279dc01991115d4a21a4dac39b94e380b82445fef404f72a6e1ea862419759",
  "js/pdf.js": "261043aac935261cbc6c251c857efbc90509b28ed228b902536ff641f9654c96",
  "js/pictures.js": "01e51d815e5d9950f399499d777d86ef9f3a137b05b1be2ae16f8b6245551d11",
  "js/screens/contact.js": "5a3f92548d2011bcf826819e6564acce66c018697afed631c24454ddc31a4d62",
  "js/screens/docs.js": "52e2a20a589e26edfa7d360f6d0af37de784b00750e719c2f5b032d6262ca4a6",
  "js/screens/gallery.js": "8657a61273eb803175cee15cb18c84fd3d37b9cf6f39b05ab09d8059c49ed49d",
- "js/screens/home.js": "bcc8b66f8ba91949348c1f05008b3af4f1544363444e2b628edfd94c1504e45e",
+ "js/screens/home.js": "c483baebba06f22a9ca29b65ac2729d7548aa91df5dea82b5b04e9423e9125cf",
  "js/screens/month.js": "fc6453cf657e0660a7dc7503f000fa825212da53d31ac000b854a6f171ac215a",
- "js/screens/more.js": "27e38d85f95f26186a70820bef47918a4d1262ac381cc2dd07e4f6239e6459ac",
+ "js/screens/more.js": "193743ffaf1dd1e0d5dfc79b160eb63fe6a9d4e5a9eba4c88bce74ce945ae38b",
  "js/sections.js": "95eb125ccf3129f199338063f60a45bebcc494d97d5d4dd67c4a5b39aeb228cb",
  "js/share.js": "40fa13f7a9ff85ef58b016d2a5ae4915e20e9b5053db6f7ccbb8766af2be9e17",
  "js/sky.js": "99f0ec2c35830afaeb8a84875a21f818da2fe6f37f081b548195805a3edb481f",
@@ -126,7 +126,7 @@ const PICS = {
  "img/zolotaya-osen-v.webp": "0607e7dac8cb578d6f59af3985cf2a96dbe5d403deea787fb421995fa91f2946",
  "img/zolotaya-osen.webp": "f2d849d9e3166ef8125fb962692b8b4db1ee75c4445eb5c51a8de3079af01805"
 };
-const CACHE = 'moi-scheta-' + VERSION + '-f8aa773c', GALLERY = 'moi-scheta-gallery';
+const CACHE = 'moi-scheta-' + VERSION + '-4637dacd', GALLERY = 'moi-scheta-gallery';
 
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function take(path, sum) {
