@@ -1,0 +1,10 @@
+golos.woff
+  Copyright 2019 The Golos Text Project Authors (https://github.com/googlefonts/golos-text)
+  SIL Open Font License 1.1, https://openfontlicense.org
+  Сокращённый набор букв.
+
+doc-*.ttf
+  Сделаны из Nimbus Roman, Copyright 2014 (URW)++ Design & Development.
+  GNU AGPL v3 с исключением: документ, в который встроен этот шрифт, под действие лицензии не попадает.
+  https://github.com/ArtifexSoftware/urw-base35-fonts
+  Изменения: сокращён набор букв, контуры переведены в формат TrueType, название заменено.
