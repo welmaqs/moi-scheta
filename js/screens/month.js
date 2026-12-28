@@ -171,7 +171,9 @@ export function monthScreen({ args: [id, ym], go, refresh }) {
   });
   const reopen = async () => {
     const ok = await ask(`Исправить ${monthIn(ym)}?`, ['Месяц уже закрыт. Если счёт отдан расчётчикам, после исправления его придётся отдать заново.'], [{ label: 'Открыть для исправления', kind: 'main', value: true }, { label: 'Оставить как есть', value: null }]);
-    if (ok) { store.change((s) => A.reopenMonth(s, id, ym)); refresh(); }
+    if (!ok) return;
+    const keep = A.cardsMoved(store.get(), id, ym) ? await ask('Какие услуги и реквизиты оставить?', [`После того как ${monthIn(ym)} был закрыт, они поменялись.`], [{ label: 'Оставить прежние', kind: 'main', value: 'old' }, { label: 'Взять нынешние', value: 'new' }, { label: 'Отмена', value: null }]) : 'new';
+    if (keep) { store.change((s) => A.reopenMonth(s, id, ym, keep === 'old')); refresh(); }
   };
   if (closed) finishBtns.append(link('Документы', `#/o/${id}/${ym}/docs`, { kind: 'main wide', ic: 'doc' }), btn('Исправить месяц', reopen, { kind: 'wide', ic: 'pen' }));
   else {

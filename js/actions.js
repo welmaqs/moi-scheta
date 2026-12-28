@@ -104,12 +104,14 @@ export function closeMonth(s, objId, ym) {
   const m = editable(s, objId, ym), o = getObj(s, objId), c = calcMonth(o, m);
   if (!c.ready) throw new Error('Счёт не готов');
   m.status = 'closed'; m.closedAt = now(); m.statusAt = m.closedAt; m.closedTotal = c.total;
-  m.frozen = structuredClone({ name: o.name, lines: o.lines, docs: o.docs });
+  m.frozen = m.frozen || structuredClone({ name: o.name, lines: o.lines, docs: o.docs }); // открывали снова с прежними реквизитами: они и остаются
   touch(m); log(s, objId, ym, `Месяц закрыт, итог ${fmt(c.total, 2)} ₽`);
 }
-export function reopenMonth(s, objId, ym) {
+// Услуги или реквизиты с тех пор поменялись? Тогда при исправлении спрашиваем, какие оставить.
+export const cardsMoved = (s, objId, ym) => { const f = monthsOf(s, objId)[ym].frozen, o = getObj(s, objId); return !!f && canon([f.lines, f.docs]) !== canon([o.lines, o.docs]); };
+export function reopenMonth(s, objId, ym, keep) {
   const m = monthsOf(s, objId)[ym];
-  m.status = 'open'; m.statusAt = now(); delete m.frozen; delete m.closedAt; delete m.closedTotal; touch(m);
+  m.status = 'open'; m.statusAt = now(); if (!keep) delete m.frozen; delete m.closedAt; delete m.closedTotal; touch(m);
   log(s, objId, ym, 'Месяц открыт для исправления');
 }
 export function removeMonth(s, objId, ym) {

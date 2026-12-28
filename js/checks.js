@@ -7,15 +7,16 @@ const median = (a) => { const s = [...a].sort((x, y) => x - y); const m = s.leng
 
 // Обычный расход услуги по другим месяцам. Отопление сравниваем в первую очередь с соседними по сезону.
 export function usual(obj, months, ym, lineId) {
-  const vals = [];
+  const vals = []; let near = false;
   for (const [k, m] of Object.entries(months)) {
     if (k === ym) continue;
     const far = Math.abs(monthsBetween(k, ym));
     if (far > 14) continue;
     const row = calcMonth(obj, m).byId[lineId];
-    if (row && row.diff !== null && toNumber(row.diff) > 0) vals.push(toNumber(row.diff));
+    if (row && row.diff !== null && toNumber(row.diff) > 0) { vals.push(toNumber(row.diff)); near ||= far <= 3; }
   }
-  return vals.length ? median(vals) : null;
+  // Один-единственный месяц из другого времени года обычным расходом не считаем
+  return vals.length > 1 || near ? median(vals) : null;
 }
 
 // Если расход странный, ищем одну неверную цифру, с которой всё становится похоже на правду.
@@ -48,6 +49,8 @@ export function checkMonth(obj0, months, ym) {
   const warn = (field, text, extra) => out.push({ level: 'warn', field, text, ...extra });
   const prevKey = Object.keys(months).filter((k) => k < ym).sort().pop();
   const prev = prevKey ? months[prevKey] : null;
+  // Если между месяцами пропуск, показания и не должны совпадать
+  const nextTo = prev && monthsBetween(prevKey, ym) === 1;
   // Если следующий месяц начинается с этого же числа, конечное показание подтверждено.
   const nextKey = Object.keys(months).filter((k) => k > ym).sort()[0];
   const next = nextKey ? months[nextKey] : null;
@@ -75,12 +78,12 @@ export function checkMonth(obj0, months, ym) {
           const use = toNumber(r.diff);
           if (use === 0) warn(f('end'), `${name}: показание не изменилось, расход 0. Так и есть?`, { line: l.id });
           else if (norm && (use > norm * 2.5 || use < norm / 5) && Math.abs(use - norm) >= 5) {
-            const slip = use > norm * 2.5 ? digitSlip(r.start, r.end, norm, !prev, !next || (next.lines[l.id]?.start || '') !== r.end) : null;
+            const slip = use > norm * 2.5 ? digitSlip(r.start, r.end, norm, !nextTo, !next || (next.lines[l.id]?.start || '') !== r.end) : null;
             warn(f('end'), `${name}: расход ${fmt(r.diff)} ${l.unit}, а обычно около ${fmt(String(Math.round(norm)))}. Проверьте показания.`, { line: l.id, fix: slip });
           }
         }
       }
-      if (prev && r.start !== null) {
+      if (nextTo && r.start !== null) {
         const pe = prevCalc.byId[l.id]?.end;
         if (pe && cmp(pe, r.start) !== 0) warn(f('start'), `${name}: начальное ${fmt(r.start)}, а за ${monthIn(prevKey)} записано конечное ${fmt(pe)}.`, { line: l.id, fix: { field: 'start', value: pe } });
       }

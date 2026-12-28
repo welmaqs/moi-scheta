@@ -11,10 +11,10 @@ const FILES = {
  "icons/icon-512.png": "9a81a2e811fcf05d792cf158dce875ad54d823c4d48727a9eccdefdce60645a1",
  "icons/icon-mask-512.png": "a619003021eb55243e26d700f6e971518d1d204082f5e2460e65d258962e95c7",
  "index.html": "6826463a7911ee02be807627d6f5785236b15d6ae955dfb8fe94190230f62fdd",
- "js/actions.js": "7904c6900ce657d030af1544342f76e3e4009159e93d01b2d0d7cfa9f3290db2",
+ "js/actions.js": "7f2ecdcb5195d4ebf5aed3a15fdef1856c512ae46cea9577c7dd8e97e7236560",
  "js/app.js": "f54e2c3bfa64f4a84bf0c52f945572188fbe4def77fe55bdb133f46d6a52d953",
  "js/calc.js": "72cb44ba7e817dedf0b36cdbc2ae3fc255daff66205348319681c9c34a6d1b7a",
- "js/checks.js": "d2c66ffd21cadf9f526c2362ed23ee730530daca27d378c85c570e4e602ad6d5",
+ "js/checks.js": "4f9da7f395ac50b6a9745039f4cf35be04c127eb5e4b7c1666e428f00206c01e",
  "js/crypt.js": "03d811da1a48242acb644c050122f762dca1668f1dd60835bd388bc001cc647f",
  "js/dates.js": "69b5373cb85b065ba06c2d7978919097ccea48e7e8fed03c48fd0f5be5cb88b9",
  "js/docmodel.js": "959a992f70aa8344d0a7be0cd2e25cf3601112c722284805cfde10ae63c0f204",
@@ -30,7 +30,7 @@ const FILES = {
  "js/screens/docs.js": "52e2a20a589e26edfa7d360f6d0af37de784b00750e719c2f5b032d6262ca4a6",
  "js/screens/gallery.js": "8657a61273eb803175cee15cb18c84fd3d37b9cf6f39b05ab09d8059c49ed49d",
  "js/screens/home.js": "c483baebba06f22a9ca29b65ac2729d7548aa91df5dea82b5b04e9423e9125cf",
- "js/screens/month.js": "fc6453cf657e0660a7dc7503f000fa825212da53d31ac000b854a6f171ac215a",
+ "js/screens/month.js": "99682972ccbcbf82e471d067a4db300832ce56030a40aa716a5cbe6216c4432b",
  "js/screens/more.js": "193743ffaf1dd1e0d5dfc79b160eb63fe6a9d4e5a9eba4c88bce74ce945ae38b",
  "js/sections.js": "95eb125ccf3129f199338063f60a45bebcc494d97d5d4dd67c4a5b39aeb228cb",
  "js/share.js": "40fa13f7a9ff85ef58b016d2a5ae4915e20e9b5053db6f7ccbb8766af2be9e17",
@@ -126,7 +126,7 @@ const PICS = {
  "img/zolotaya-osen-v.webp": "0607e7dac8cb578d6f59af3985cf2a96dbe5d403deea787fb421995fa91f2946",
  "img/zolotaya-osen.webp": "f2d849d9e3166ef8125fb962692b8b4db1ee75c4445eb5c51a8de3079af01805"
 };
-const CACHE = 'moi-scheta-' + VERSION + '-4637dacd', GALLERY = 'moi-scheta-gallery';
+const CACHE = 'moi-scheta-' + VERSION + '-bd5ae9d4', GALLERY = 'moi-scheta-gallery';
 
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function take(path, sum) {
