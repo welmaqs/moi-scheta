@@ -1,7 +1,7 @@
 // Все изменения данных. Функции меняют переданное состояние и пишут строку в журнал.
 import { fmt, cmp } from './num.js';
 import { calcMonth, objectFor } from './calc.js';
-import { lastDay, firstOfNext, monthIn, ymParts } from './dates.js';
+import { lastDay, firstOfNext, monthIn, monthTitle, ymParts } from './dates.js';
 
 export const SCHEMA = 1;
 export const emptyState = () => ({ format: 'moi-scheta', schema: SCHEMA, rev: 0, updatedAt: '', settings: {}, objects: [], months: {}, journal: [] });
@@ -191,6 +191,33 @@ export function merge(a, b) {
   const core = (s) => canon([[...s.objects].sort((x, y) => (x.id < y.id ? -1 : 1)), s.months, s.removed || {}, s.journal.map((j) => j.at + j.text).sort()]);
   rep.changed = core(out) !== core(a); rep.months = rep.added.length + rep.newer.length + rep.gone.length + rep.cards.length + rep.objects > 0;
   return { state: out, report: rep };
+}
+// Исправление по просьбе человека встаёт без вопросов. base — месяцы, с которых его делали. Что человек за это время вписал сам, остаётся как у него; список таких мест в kept.
+const bare = (m) => canon({ ...m, t: undefined, updatedAt: undefined, createdAt: undefined, statusAt: undefined, closedAt: undefined });
+export function byRequest(cur, sent, base) {
+  const fix = structuredClone(sent), kept = [], at = now(); delete fix.auto; fix.objects = structuredClone(cur.objects); fix.removed = {};
+  for (const [id, all] of Object.entries(fix.months)) {
+    const o = getObj(cur, id); if (!o) { delete fix.months[id]; continue; }
+    let own = null; // месяц, который остался как у человека: из него берутся начальные показания следующего
+    for (const ym of Object.keys(all).sort()) {
+      const f = all[ym], b = base[id]?.[ym], c = cur.months[id]?.[ym], name = `${o.name}, ${monthTitle(ym).toLowerCase()}`;
+      const mine = (why) => { kept.push(why ? `${name}: ${why}` : name); if (c) { const m = structuredClone(c); m.updatedAt = at; m.statusAt = at; for (const k of Object.keys(m.t || {})) m.t[k] = at; all[ym] = m; } else delete all[ym]; own = c || null; }; // время новое: иначе на втором устройстве победило бы исправление
+      if (b && bare(b) === bare(f)) { if (c) all[ym] = structuredClone(c); else delete all[ym]; own = null; continue; } // этот месяц исправление не трогает
+      if (!c) { if (b || cur.removed?.[`${id}|${ym}`]) mine(); continue; }
+      if (bare(c) === bare(f)) { all[ym] = structuredClone(c); own = null; continue; }
+      if (shut(c) || shut(f) || (b && shut(b))) { if (!b || bare(c) !== bare(b)) { mine(); continue; } own = null; continue; }
+      for (const [k, t] of Object.entries(c.t || {})) {
+        const [l, q] = k.split('|'), get = (m) => (q ? m.lines[l]?.[q] : m[l]);
+        if (t <= (b?.t?.[k] || '') || canon(get(c) || '') === canon(get(f) || '')) continue;
+        if (q !== 'start' && f.t?.[k] && f.t[k] !== b?.t?.[k]) kept.push(`${name}: ${q ? `${o.lines.find((x) => x.id === l)?.title || l}, ${FIELD[q] || q}` : HEAD[l] || l}`);
+        if (q) (f.lines[l] ||= {})[q] = structuredClone(get(c)); else f[l] = get(c);
+        (f.t ||= {})[k] = at; f.updatedAt = at;
+      }
+      if (own) { for (const l of o.lines) if (l.kind === 'meter' && own.lines[l.id]?.end && f.lines[l.id]) { f.lines[l.id].start = own.lines[l.id].end; (f.t ||= {})[`${l.id}|start`] = at; } f.updatedAt = at; }
+      own = null;
+    }
+  }
+  return { fix, kept };
 }
 export const changesOf = (r) => [...r.added.map((x) => 'Добавится: ' + x), ...r.newer.map((x) => 'Обновится: ' + x), ...r.gone.map((x) => 'Удалится: ' + x), ...r.cards.map((x) => 'Обновятся реквизиты и услуги: ' + x)];
 

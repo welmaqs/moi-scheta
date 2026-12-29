@@ -62,10 +62,37 @@ async function send() {
     mem.sentAt = new Date().toISOString(); mem.error = null; mem.diag = [];
     mem.events = mem.events.filter((e) => !events.some((x) => x.at === e.at && x.text === e.text));
     for (const x of Object.keys(acks)) delete mem.acks[x];
-    for (const l of a.letters || []) if (!mem.letters.some((x) => x.id === l.id) && !acks[l.id]) { try { mem.letters.push({ ...l, text: await unsealText(k, 'letter', l.text) }); } catch (e) { trouble(e); } }
+    for (const l of a.letters || []) if (!mem.letters.some((x) => x.id === l.id) && !acks[l.id]) { try { const n = await sort({ ...l, text: await unsealText(k, 'letter', l.text) }); mem.letters.push(n); } catch (e) { trouble(e); } }
     for (const o of a.others || []) incoming.set(o.dev, o);
     keep(); tell(); takeIn(); return true;
   } catch (e) { mem.error = String(e.message || e); keep(); tell(); return false; }
+}
+
+// Письмо бывает трёх видов: просто письмо, исправление с вопросом и исправление, о котором человек сам попросил (state.auto). Последнее встаёт само.
+async function sort(l) {
+  if (!l.body) return l;
+  const r = await openLetter(l); if (r.error || !r.state.auto) { l.hand = true; return l; }
+  l.auto = true; const old = r.state.auto.instead || [];
+  for (const x of old) if (mem.letters.some((m) => m.id === x)) { mem.letters = mem.letters.filter((m) => m.id !== x); mem.acks[x] = 'заменено новым'; }
+  return l;
+}
+async function openLetter(l) { try { return store.unpack(await unsealCopy(lock(), 'letter', l.body)); } catch (e) { return { error: e.message }; } }
+// true: что-то поменялось и экран надо обновить
+async function putIn() {
+  let any = false;
+  for (const l of [...mem.letters]) {
+    if (!l.body || l.hand || l.did) continue;
+    if (!l.auto) { await sort(l); any = true; keep(); if (l.hand) continue; }
+    const r = await openLetter(l); if (busyHands()) return any;
+    if (r.error) { l.hand = true; any = true; keep(); continue; }
+    const cur = store.get(), { fix, kept } = A.byRequest(cur, r.state, r.state.auto.base);
+    const { state, report } = A.merge(cur, fix);
+    if (report.months) { A.log(state, null, null, `Внесено по вашей просьбе: ${A.changesOf(report).map((x) => x.replace(/^[^:]+: /, '')).join('; ')}`); store.replaceAll(state, 'перед исправлениями'); await store.settled(); }
+    l.did = A.changesOf(report).map((x) => x.replace(/^[^:]+: /, ''));
+    l.kept = kept; mem.acks[l.id] = kept.length ? 'внесено, кроме вписанного им' : 'внесено само'; any = true; keep();
+    if (kept.length) event('kept', `Дед вписал своё, оставлено как у него: ${kept.join('; ')}`); setTimeout(push, 300);
+  }
+  return any;
 }
 
 // Вписанное на другом устройстве деда. Пока человек печатает или отвечает на вопрос, ждём.
@@ -74,7 +101,7 @@ export const onFresh = (f) => { fresh = f; };
 for (const n of ['keydown', 'input', 'pointerdown']) addEventListener(n, () => { touched = Date.now(); }, true);
 const busyHands = () => !document.hidden && (!!document.querySelector('dialog[open]') || (document.activeElement?.matches?.('#view input, #view textarea, #view select') && Date.now() - touched < 90000) || Date.now() - touched < 1200);
 export async function takeIn() {
-  if (!incoming.size || taking || busyHands()) return;
+  if ((!incoming.size && !mem.letters.some((l) => l.body && !l.hand && !l.did)) || taking || busyHands()) return;
   taking = true;
   try {
     for (const [dev, o] of [...incoming]) {
@@ -85,6 +112,7 @@ export async function takeIn() {
       if (report.changed) { store.replaceAll(state, report.months ? 'перед данными с другого устройства' : ''); fresh(report); }
       mem.have[dev] = o.id; if (incoming.get(dev) === o) incoming.delete(dev); keep();
     }
+    if (await putIn()) fresh();
   } finally { taking = false; }
 }
 export function event(kind, text, say) {
@@ -111,8 +139,7 @@ export async function join(code) {
 
 export async function letterChanges(l) {
   if (!l.body) return null;
-  let r; try { r = store.unpack(await unsealCopy(lock(), 'letter', l.body)); } catch (e) { r = { error: e.message }; }
-  if (r.error) return { error: r.error };
+  const r = await openLetter(l); if (r.error) return { error: r.error };
   const m = A.merge(store.get(), r.state);
   return { state: m.state, list: A.changesOf(m.report) };
 }

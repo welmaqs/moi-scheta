@@ -114,6 +114,6 @@ await enter();
 addEventListener('hashchange', async () => { if (link.invited()) await enter(); render(); });
 render();
 link.onLink(() => { if (!at().replace(/^#\/?/, '') && link.info().letters.length !== lettersShown) { lettersShown = link.info().letters.length; render(true); } });
-link.onFresh((r) => { applySize(); render(true); const n = [...r.added, ...r.newer, ...r.gone]; if (r.lost.length) toast(`${r.lost[0]}: месяц закрыт на другом устройстве, правка отсюда не вошла`); else if (n.length) toast(`С другого устройства: ${n[0]}${n.length > 1 ? ` и ещё ${n.length - 1}` : ''}`); });
+link.onFresh((r) => { applySize(); render(true); lettersShown = link.info().letters.length; if (!r) return; const n = [...r.added, ...r.newer, ...r.gone]; if (r.lost.length) toast(`${r.lost[0]}: месяц закрыт на другом устройстве, правка отсюда не вошла`); else if (n.length) toast(`С другого устройства: ${n[0]}${n.length > 1 ? ` и ещё ${n.length - 1}` : ''}`); });
 link.start();
 updates();

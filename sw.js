@@ -11,8 +11,8 @@ const FILES = {
  "icons/icon-512.png": "9a81a2e811fcf05d792cf158dce875ad54d823c4d48727a9eccdefdce60645a1",
  "icons/icon-mask-512.png": "a619003021eb55243e26d700f6e971518d1d204082f5e2460e65d258962e95c7",
  "index.html": "6826463a7911ee02be807627d6f5785236b15d6ae955dfb8fe94190230f62fdd",
- "js/actions.js": "7f2ecdcb5195d4ebf5aed3a15fdef1856c512ae46cea9577c7dd8e97e7236560",
- "js/app.js": "f54e2c3bfa64f4a84bf0c52f945572188fbe4def77fe55bdb133f46d6a52d953",
+ "js/actions.js": "fa5db1faa45774443a821647a57c380ef162b28a47a926c2de45d2e481c49831",
+ "js/app.js": "bb401f91717b93b2bbc2deda117ddad4bde0ea1abda8a6c52d02034619767731",
  "js/calc.js": "72cb44ba7e817dedf0b36cdbc2ae3fc255daff66205348319681c9c34a6d1b7a",
  "js/checks.js": "4f9da7f395ac50b6a9745039f4cf35be04c127eb5e4b7c1666e428f00206c01e",
  "js/crypt.js": "03d811da1a48242acb644c050122f762dca1668f1dd60835bd388bc001cc647f",
@@ -22,11 +22,11 @@ const FILES = {
  "js/files.js": "44e9da3e404dec0b7b66fcf0f56cda89ba0164236cb1977160100e9267c971f0",
  "js/fontdata.js": "385199667627e6d4bb3493050830975d6b8e6a0c806ed0d09f4f9449adf7468b",
  "js/layout.js": "b48fedc30164f275b01df762e33a3e3a578286e1baf9acda4ce5a317c00c708a",
- "js/link.js": "d01ffabd982978b08088b4f72fedd5e2b40c1b2eb22274f71fbb5819902af2ce",
+ "js/link.js": "ff2b7618e4e51bfdb6b1c9132da6cf3b0ad5a9f40e19db10c59e412631454c1d",
  "js/num.js": "e7279dc01991115d4a21a4dac39b94e380b82445fef404f72a6e1ea862419759",
  "js/pdf.js": "261043aac935261cbc6c251c857efbc90509b28ed228b902536ff641f9654c96",
  "js/pictures.js": "01e51d815e5d9950f399499d777d86ef9f3a137b05b1be2ae16f8b6245551d11",
- "js/screens/contact.js": "5a3f92548d2011bcf826819e6564acce66c018697afed631c24454ddc31a4d62",
+ "js/screens/contact.js": "b6b841f2d1389a054805d977e5cc6bac57ebf19d698585a176183f7e7181dbbf",
  "js/screens/docs.js": "52e2a20a589e26edfa7d360f6d0af37de784b00750e719c2f5b032d6262ca4a6",
  "js/screens/gallery.js": "8657a61273eb803175cee15cb18c84fd3d37b9cf6f39b05ab09d8059c49ed49d",
  "js/screens/home.js": "c483baebba06f22a9ca29b65ac2729d7548aa91df5dea82b5b04e9423e9125cf",
@@ -126,7 +126,7 @@ const PICS = {
  "img/zolotaya-osen-v.webp": "0607e7dac8cb578d6f59af3985cf2a96dbe5d403deea787fb421995fa91f2946",
  "img/zolotaya-osen.webp": "f2d849d9e3166ef8125fb962692b8b4db1ee75c4445eb5c51a8de3079af01805"
 };
-const CACHE = 'moi-scheta-' + VERSION + '-bd5ae9d4', GALLERY = 'moi-scheta-gallery';
+const CACHE = 'moi-scheta-' + VERSION + '-e8648f1d', GALLERY = 'moi-scheta-gallery';
 
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 async function take(path, sum) {

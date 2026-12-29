@@ -25,7 +25,9 @@ export function letters(refresh) {
     const list = h('div', { class: 'stack' }), row = h('div', { class: 'row' });
     const el = h('section', { class: 'panel letter', 'aria-label': `Письмо, ${f.nom}` }, h('h2', {}, `${f.nom} пишет`), h('p', { class: 'pre' }, l.text), list, row);
     const read = btn('Прочитал', () => { link.answer(l.id, 'прочитал'); refresh(); }, { kind: 'main' });
+    if (l.did) { list.append(h('p', { class: 'msg good' }, l.did.length ? `Внесено: ${l.did.join('; ')}` : 'Здесь это уже внесено.')); if (l.kept?.length) list.append(h('p', { class: 'msg warn' }, `Оставлено, как вписали вы: ${l.kept.join('; ')}`)); row.append(btn('Понятно', () => { link.answer(l.id, 'прочитал'); refresh(); }, { kind: 'main' })); return el; }
     if (!l.body) { row.append(read); return el; }
+    if (!l.hand) { list.append(h('p', { class: 'soft' }, 'Вношу…')); return el; }
     link.letterChanges(l).then((c) => {
       if (c.error || !c.list.length) { list.append(h('p', { class: 'soft' }, c.error ? 'Исправление пришло с ошибкой, оно не применится.' : 'Здесь это уже исправлено.')); row.append(read); return; }
       list.append(...c.list.map((t) => h('p', { class: 'msg warn' }, t)));
